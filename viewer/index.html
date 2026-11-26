@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ReelForge viewer</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#111;color:#eee;margin:0;padding:20px}
+h1{font-size:18px;margin:0 0 12px}select{font-size:14px;padding:4px}
+#grid{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px}
+.card{width:270px}.card video{width:270px;height:480px;background:#000;border-radius:8px}
+.card h3{font-size:14px;margin:8px 0 4px}.stats{font-size:12px;color:#aaa;line-height:1.5}
+</style></head><body>
+<h1>ReelForge viewer</h1>
+<label>Run: <select id="run"></select></label> <button id="all">Play all together</button>
+<div id="grid"></div>
+<script>
+let runs=[];
+const sel=document.getElementById('run'),grid=document.getElementById('grid');
+function show(){grid.innerHTML='';const r=runs[sel.value];if(!r)return;
+ for(const x of r.reels){const s=x.stats||{};
+  const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<video controls preload="metadata" src="${x.url}"></video><h3>${x.name}</h3>
+  <div class="stats">${s.duration?`${s.duration}s · ${s.clips} clips · ${s.photos} photos<br>${s.distinct_places} places · music ${s.music_window_s?s.music_window_s.join('–')+'s':'none'}`:''}</div>`;
+  grid.appendChild(c);}}
+document.getElementById('all').onclick=()=>document.querySelectorAll('video').forEach(v=>{v.currentTime=0;v.play()});
+fetch('/api/runs').then(r=>r.json()).then(d=>{runs=d;
+ sel.innerHTML=d.map((r,i)=>`<option value="${i}">${r.name} (${r.reels.length} reels)</option>`).join('')||'<option>No renders found in output/*/renders</option>';
+ sel.onchange=show;show();});
+</script></body></html>

@@ -8,3 +8,11 @@ output/
 *.heic
 *.HEIC
 .DS_Store
+keep/
+models/
+*.onnx
+*.mp3
+*.wav
+*.m4a
+*.png.bak
+spike/_old/
